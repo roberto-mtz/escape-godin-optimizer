@@ -6,11 +6,41 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { mexicoHolidays2025 } from "@/data/holidays";
+import { optimizeVacation, OptimizationResult } from "@/lib/vacation-optimizer";
+import { VacationResults } from "@/components/vacation-results";
+import { Sparkles } from "lucide-react";
 
 export function VacationForm() {
   const [vacationDays, setVacationDays] = useState<number>(6);
   const [includesSaturday, setIncludesSaturday] = useState<boolean>(false);
+  const [optimizationResult, setOptimizationResult] = useState<OptimizationResult | null>(null);
+  const [isOptimizing, setIsOptimizing] = useState<boolean>(false);
+
+  const handleOptimize = () => {
+    setIsOptimizing(true);
+    // Small delay for UI feedback
+    setTimeout(() => {
+      const result = optimizeVacation(vacationDays, mexicoHolidays2025, includesSaturday);
+      setOptimizationResult(result);
+      setIsOptimizing(false);
+    }, 500);
+  };
+
+  const handleBack = () => {
+    setOptimizationResult(null);
+  };
+
+  if (optimizationResult) {
+    return (
+      <VacationResults
+        result={optimizationResult}
+        vacationDaysUsed={vacationDays}
+        onBack={handleBack}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -115,6 +145,25 @@ export function VacationForm() {
           </div>
         </CardContent>
       </Card>
+
+      <Button
+        size="lg"
+        className="w-full text-lg py-6"
+        onClick={handleOptimize}
+        disabled={isOptimizing || vacationDays < 1}
+      >
+        {isOptimizing ? (
+          <>
+            <Sparkles className="mr-2 h-5 w-5 animate-spin" />
+            Calculando los mejores puentes...
+          </>
+        ) : (
+          <>
+            <Sparkles className="mr-2 h-5 w-5" />
+            Optimizar mis vacaciones
+          </>
+        )}
+      </Button>
     </div>
   );
 }
